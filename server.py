@@ -62,23 +62,19 @@ def send_chunks(udp, addr):
         print(f"ERRO: não encontrei o arquivo {AUDIO_FILE}")
 
 
-def main():
-    #Criando socket
-    udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    udp.bind((HOST, PORT))
-    print(f"Servidor UDP ouvindo em {HOST}:{PORT}")
 
-    #Cliente mandou mensagem
-    message, address = udp.recvfrom(1024)
-    print(message.decode('utf-8', errors='ignore'))
+#Criando socket
+udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+udp.bind((HOST, PORT))
+print(f"Servidor UDP ouvindo em {HOST}:{PORT}")
 
-    #Enviando chunks
-    send_chunks(udp, address)
+#Cliente mandou mensagem
+message, address = udp.recvfrom(1024)
+print(message.decode('utf-8', errors='ignore'))
 
-    #Fechando socket
-    udp.close()
-    print("Servidor encerrado.")
+#Enviando chunks
+send_chunks(udp, address)
 
-
-if __name__ == "__main__":
-    main()
+#Fechando socket
+udp.close()
+print("Servidor encerrado.")
