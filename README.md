@@ -1,6 +1,6 @@
 # 🎵 Streaming de Áudio UDP (WAV) – Cliente & Servidor
 
-## 📝 Sumário
+## 📝 Sobre
 Este projeto implementa um sistema distribuído de **streaming contínuo de áudio via UDP**, onde um **servidor envia um arquivo WAV em blocos** e um **cliente reproduz em tempo real**, utilizando PyAudio e buffer inteligente.  
 A solução simula um fluxo contínuo, com pré-buffer, controle de latência e thread dedicada de recepção.
 
