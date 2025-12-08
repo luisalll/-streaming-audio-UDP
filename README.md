@@ -119,6 +119,8 @@ python client.py
 
 - WAV PCM 16-bit
 
+---
+
 ## 🎤 Equipe
 
 [Caio Lopes](https://github.com/caioolops)
