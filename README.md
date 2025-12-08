@@ -129,6 +129,6 @@ python client.py
 
 [Lorena Castello Branco](https://github.com/lccb2)
 
-[Luisa Longo](https://github.com/luisalll)
+[Luísa Longo](https://github.com/luisalll)
 
 [Maria Eduarda Braga](https://github.com/mecbDuda)
