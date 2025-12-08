@@ -5,7 +5,7 @@ import threading
 import queue
 import time
 
-HOST = "192.168.1.105"
+HOST = "IP DO SERVIDOR AQUI" #colocar o ip na hora de testar!!
 PORT = 50007
 
 FORMAT = pyaudio.paInt16
