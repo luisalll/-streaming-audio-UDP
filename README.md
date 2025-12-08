@@ -29,6 +29,12 @@ git clone https://github.com/SEU-USUARIO/streaming-audio-udp.git
 cd streaming-audio-udp
 ```
 
+### Entre no arquivo do cliente e preencha com o IP do servidor onde tem:
+
+`HOST = "IP DO SERVIDOR AQUI" #colocar o ip na hora de testar!!`
+
+(você pode executar o comando `ipconfig` no terminal onde será rodado o servidor para descobrir essa informação)
+
 ---
 
 ## 📦 Pré-requisitos
