@@ -5,7 +5,7 @@ import threading
 import queue
 import time
 
-HOST = "127.0.0.1"
+HOST = "192.168.1.105"
 PORT = 50007
 
 FORMAT = pyaudio.paInt16

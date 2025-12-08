@@ -2,79 +2,88 @@ import socket
 import struct
 import time
 import os
+import threading
 
 HOST = "0.0.0.0"
 PORT = 50007
 AUDIO_FILE = "musica.wav"
 
-# Parâmetros para áudio e cálculo de taxas
-RATE = 44100         # Amoatras de áudio por segundo (Hz)
+# parâmetros do áudio (tem que bater com o cliente)
+RATE = 44100
 CHANNELS = 2
-SAMPLE_WIDTH = 2     # bytes por amostra (16 bits -> 2 bytes)
+SAMPLE_WIDTH = 2   # 16 bits = 2 bytes por amostra
 
-BYTES_PER_SECOND = RATE * CHANNELS * SAMPLE_WIDTH  # 44100 * 2 * 2 = 176400
+BYTES_PER_SECOND = RATE * CHANNELS * SAMPLE_WIDTH
 CHUNK_SIZE = 8192
+CHUNK_DURATION = CHUNK_SIZE / BYTES_PER_SECOND
 
-# Aproximadamente quantos segundos de áudio cada chunk representa
-CHUNK_DURATION = CHUNK_SIZE / BYTES_PER_SECOND  # ~0.046s
 
-#Função para separar e enviar os chunks de audio
-def send_chunks(udp, addr):
+def send_chunks(udp_socket: socket.socket, addr):
     try:
-        #Tamanho do arquivo em bytes
+        # Só pra mostrar o tamanho do arquivo e quanto de áudio tem
         file_size = os.path.getsize(AUDIO_FILE)
-        print(f"Tamanho do arquivo: {file_size} bytes "
+        print(f"[{addr}] Arquivo: {file_size} bytes "
               f"(~{file_size / BYTES_PER_SECOND:.2f} s de áudio)")
 
-        #Lendo o arquivo e separando os chunks
-        with open(AUDIO_FILE, "rb") as audio:
+        with open(AUDIO_FILE, "rb") as f:
             total_sent = 0
             chunk_index = 0
 
             while True:
-                chunk = audio.read(CHUNK_SIZE)
+                chunk = f.read(CHUNK_SIZE)
 
+                # Quando acaba a música
                 if not chunk:
-                    # Para quando o arquivo de áudio acabar
-                    udp.sendto(struct.pack(">I", 0), addr)
-                    print("Fim do arquivo enviado.")
+                    udp_socket.sendto(struct.pack(">I", 0), addr)
+                    print(f"[{addr}] Envio finalizado (block_size = 0).")
                     break
 
-                #Pacote enviado (chunk)
+                # O pacote é tamanho + dados
                 packet = struct.pack(">I", len(chunk)) + chunk
-                udp.sendto(packet, addr)
+                udp_socket.sendto(packet, addr)
 
                 total_sent += len(chunk)
                 chunk_index += 1
 
-                #Acompanhar quantos bytes já foram enviados
+                # Só um log pra acompanhar envio
                 if chunk_index % 50 == 0:
-                    print(f"Enviados {total_sent} bytes "
+                    print(f"[{addr}] Enviados {total_sent} bytes "
                           f"(~{total_sent / BYTES_PER_SECOND:.2f} s)")
 
-                #"Dorme" (não envia chunk) enquanto o arquivo está rodando o áudio para não sobrecarregar
+                # Mantém o ritmo do áudio
                 time.sleep(CHUNK_DURATION)
 
-        print(f"Total enviado: {total_sent} bytes "
+        print(f"[{addr}] Total enviado: {total_sent} bytes "
               f"(~{total_sent / BYTES_PER_SECOND:.2f} s de áudio)")
 
-    except FileNotFoundError:
-        print(f"ERRO: não encontrei o arquivo {AUDIO_FILE}")
+    except Exception as e:
+        print(f"[{addr}] Erro no envio: {e}")
 
 
-
-#Criando socket
 udp = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 udp.bind((HOST, PORT))
-print(f"Servidor UDP ouvindo em {HOST}:{PORT}")
 
-#Cliente mandou mensagem
-message, address = udp.recvfrom(1024)
-print(message.decode('utf-8', errors='ignore'))
+print(f"Servidor UDP rodando em {HOST}:{PORT}")
 
-#Enviando chunks
-send_chunks(udp, address)
+# Lista de clientes que já fizeram contato
+clientes_conectados = set()
 
-#Fechando socket
-udp.close()
-print("Servidor encerrado.")
+while True:
+    # Espera qualquer mensagem de um cliente
+    msg, address = udp.recvfrom(2048)
+
+    # Se for um cliente novo, cria uma thread pra ele
+    if address not in clientes_conectados:
+        print(f"Cliente novo conectado: {address}")
+        clientes_conectados.add(address)
+
+        t = threading.Thread(
+            target=send_chunks,
+            args=(udp, address),
+            daemon=True
+        )
+        t.start()
+
+    else:
+        # Só ignoramos novas mensagens, já estamos enviando pra ele
+        print(f"{address} já estava conectado. Ignorando novo pedido.")
